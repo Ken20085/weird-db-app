@@ -1,0 +1,214 @@
+package view;
+
+import model.Expense;
+import model.ExpenseRef;
+import model.ItineraryItem;
+import model.Traveler;
+import model.Trip;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Scanner;
+
+public class CliView {
+    private final Scanner scanner;
+
+    public CliView() {
+        this.scanner = new Scanner(System.in);
+    }
+
+    public void showMessage(String message) {
+        System.out.println(message);
+    }
+
+    public void showError(String error) {
+        System.out.println("[ERROR] " + error);
+    }
+
+    public void showMainMenu() {
+        System.out.println("\n=== TRIP MANAGEMENT CLI ===");
+        System.out.println("1. Travelers");
+        System.out.println("2. Trips");
+        System.out.println("3. Itinerary");
+        System.out.println("4. Expenses");
+        System.out.println("0. Exit");
+    }
+
+    public void showLoginMenu()
+    {
+        System.out.println("\n=== LOG IN PAGE ===");
+        System.out.println("1. Traveler \n2. Admin\n0. Exit");
+    }
+
+    public void showAdminLoginMenu()
+    {
+        System.out.println("\n=== ADMIN LOG IN PAGE ===");
+        System.out.println("0. Exit");
+    }
+
+    public String readLine(String prompt) {
+        System.out.print(prompt);
+        return scanner.nextLine().trim();
+    }
+
+    public int readInt(String prompt) {
+        int value = 0;
+        boolean valid = false;
+        while (!valid) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            try {
+                value = Integer.parseInt(input);
+                valid = true;
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid whole number.");
+            }
+        }
+        return value;
+    }
+
+    public BigDecimal readBigDecimal(String prompt) {
+        BigDecimal value = BigDecimal.ZERO;
+        boolean valid = false;
+        while (!valid) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            try {
+                value = new BigDecimal(input);
+                valid = true;
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid decimal amount (e.g., 1500.00).");
+            }
+        }
+        return value;
+    }
+
+    public LocalDate readLocalDate(String prompt) {
+        LocalDate date = null;
+        boolean valid = false;
+        while (!valid) {
+            System.out.print(prompt + " (YYYY-MM-DD): ");
+            String input = scanner.nextLine().trim();
+            try {
+                date = LocalDate.parse(input);
+                valid = true;
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid date format. Use YYYY-MM-DD.");
+            }
+        }
+        return date;
+    }
+
+    public LocalTime readLocalTime(String prompt) {
+        LocalTime time = null;
+        boolean valid = false;
+        while (!valid) {
+            System.out.print(prompt + " (HH:MM): ");
+            String input = scanner.nextLine().trim();
+            try {
+                time = LocalTime.parse(input);
+                valid = true;
+            } catch (DateTimeParseException e) {
+                System.out.println("Invalid time format. Use HH:MM (24-hour).");
+            }
+        }
+        return time;
+    }
+
+    public void printTravelers(List<Traveler> travelers) {
+        if (travelers == null || travelers.isEmpty()) {
+            System.out.println("No travelers found.");
+            return;
+        }
+        System.out.println("\n--- Travelers ---");
+        for (Traveler t : travelers) {
+            System.out.printf("#%d | %s %s | %s | %s | Emg: %s%n",
+                    t.getTravelerId(),
+                    t.getFirstName(),
+                    t.getLastName(),
+                    t.getContactNumber(),
+                    t.getEmail(),
+                    t.getEmergencyContactNumber());
+        }
+    }
+
+    public void printTrips(List<Trip> trips) {
+        if (trips == null || trips.isEmpty()) {
+            System.out.println("No trips found.");
+            return;
+        }
+        System.out.println("\n--- Trips ---");
+        for (Trip trip : trips) {
+            System.out.printf("#%d | [Traveler #%d] %s -> %s (%s to %s) | %s | Pax: %d%n",
+                    trip.getTripId(),
+                    trip.getTravelerId(),
+                    trip.getTitle(),
+                    trip.getDestination(),
+                    trip.getStartDate(),
+                    trip.getEndDate(),
+                    trip.getAccommodation(),
+                    trip.getNumOfPax());
+        }
+    }
+
+    public void printItinerary(List<ItineraryItem> items) {
+        if (items == null || items.isEmpty()) {
+            System.out.println("No itinerary items found.");
+            return;
+        }
+        System.out.println("\n--- Itinerary ---");
+        for (ItineraryItem item : items) {
+            System.out.printf("#%d | Day %d | %s-%s | %s (%s) @ %s | Cost: %s | %s%n",
+                    item.getItineraryId(),
+                    item.getDay(),
+                    item.getStartTime(),
+                    item.getEndTime(),
+                    item.getActivityName(),
+                    item.getActivityType(),
+                    item.getLocation(),
+                    item.getCost(),
+                    item.getDescription());
+        }
+    }
+
+    public void printExpenses(List<Expense> expenses) {
+        if (expenses == null || expenses.isEmpty()) {
+            System.out.println("No expenses found.");
+            return;
+        }
+        System.out.println("\n--- Expenses ---");
+        for (Expense e : expenses) {
+            System.out.printf("#%d | %s (Type #%d) | Due: %s | Amt: %s | Tax: %s | Total: %s%n",
+                    e.getExpenseId(),
+                    e.getExpenseName(),
+                    e.getExpenseTypeId(),
+                    e.getDeadline(),
+                    e.getAmount(),
+                    e.getTax(),
+                    e.getTotal());
+        }
+    }
+
+    public void printExpenseRefs(List<ExpenseRef> refs) {
+        if (refs == null || refs.isEmpty()) {
+            System.out.println("No expense types found.");
+            return;
+        }
+        System.out.println("\n--- Expense Types ---");
+        for (ExpenseRef r : refs) {
+            System.out.printf("#%d | %s [%s] | Default: %s | %s%n",
+                    r.getExpenseTypeId(),
+                    r.getExpenseName(),
+                    r.getCategory(),
+                    r.getDefaultCost(),
+                    r.getDescription());
+        }
+    }
+
+    public void close() {
+        scanner.close();
+    }
+}

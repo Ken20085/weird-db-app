@@ -11,11 +11,19 @@ public class AppController {
     public enum Role {
         TRAVELER, ADMIN
     }
-    
+
+    private final TripController tripController;
+
     public AppController(CliView view) {
         this.view = view;
+        this.tripController = new TripController(
+                new dao.TravelerDAO(),
+                new dao.TripDAO(),
+                new dao.ItineraryDAO(),
+                new dao.ExpenseDAO(),
+                view
+        );
     }
-
     public void runProgram() throws SQLException {
         while (true) {
             Role role = login();
@@ -31,7 +39,7 @@ public class AppController {
                     // Handle Trips
                     break;
                 case 3:
-                    // Handle Itinerary
+                    tripController.handleTravelManagementMenu();
                     break;
                 case 4:
                     // Handle Expenses

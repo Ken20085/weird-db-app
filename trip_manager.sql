@@ -17,12 +17,9 @@
 SET @MYSQLDUMP_TEMP_LOG_BIN = @@SESSION.SQL_LOG_BIN;
 SET @@SESSION.SQL_LOG_BIN= 0;
 
---
--- GTID state at the beginning of the backup 
---
-
-SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '905b4ce0-c5f1-11f1-8b79-696eee611853:1-128';
-
+-- SET @@GLOBAL.GTID_PURGED=/*!80000 '+'*/ '905b4ce0-c5f1-11f1-8b79-696eee611853:1-128';
+CREATE DATABASE IF NOT EXISTS trip_manager;
+USE trip_manager;
 --
 -- Table structure for table `expense`
 --
@@ -44,10 +41,6 @@ CREATE TABLE `expense` (
   CONSTRAINT `expense_ibfk_2` FOREIGN KEY (`expense_type_id`) REFERENCES `expense_ref` (`expense_type_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `expense`
---
 
 LOCK TABLES `expense` WRITE;
 /*!40000 ALTER TABLE `expense` DISABLE KEYS */;
@@ -71,10 +64,6 @@ CREATE TABLE `expense_ref` (
   PRIMARY KEY (`expense_type_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `expense_ref`
---
 
 LOCK TABLES `expense_ref` WRITE;
 /*!40000 ALTER TABLE `expense_ref` DISABLE KEYS */;
@@ -106,10 +95,6 @@ CREATE TABLE `itinerary` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `itinerary`
---
-
 LOCK TABLES `itinerary` WRITE;
 /*!40000 ALTER TABLE `itinerary` DISABLE KEYS */;
 INSERT INTO `itinerary` VALUES (1,1,1,'09:00:00','11:00:00','Airport transfer','Transport','Mactan-Cebu Airport',800.00,'Van from airport to resort'),(2,1,1,'14:00:00','17:00:00','Magellan\'s Cross tour','Sightseeing','Cebu City',500.00,'Walking tour of downtown landmarks'),(3,1,2,'06:00:00','12:00:00','Oslob whale shark watching','Adventure','Oslob',3500.00,'Early morning boat trip'),(4,1,3,'12:00:00','14:00:00','Lechon lunch','Food','Carcar',1200.00,'Famous Cebu lechon');
@@ -135,10 +120,6 @@ CREATE TABLE `traveler` (
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `traveler`
---
-
 LOCK TABLES `traveler` WRITE;
 /*!40000 ALTER TABLE `traveler` DISABLE KEYS */;
 INSERT INTO `traveler` VALUES (1,'john','doe','0123456789','email@email.com','0987654321'),(2,'john','porkchop','0123456789','email2@email.com','0987654321'),(5,'john','porkchop','0123456789','email3@email.com','0987654321'),(7,'John','Porkchop','0123456789','johnporkchop@email.com','0987654321');
@@ -154,7 +135,6 @@ DROP TABLE IF EXISTS `trip`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `trip` (
   `trip_id` int NOT NULL AUTO_INCREMENT,
-  `traveler_id` int NOT NULL,
   `title` varchar(45) NOT NULL,
   `destination` varchar(45) NOT NULL,
   `start_date` date NOT NULL,
@@ -162,22 +142,40 @@ CREATE TABLE `trip` (
   `accommodation` varchar(45) DEFAULT NULL,
   `num_of_pax` int NOT NULL,
   PRIMARY KEY (`trip_id`),
-  KEY `traveler_id` (`traveler_id`),
-  CONSTRAINT `trip_ibfk_1` FOREIGN KEY (`traveler_id`) REFERENCES `traveler` (`traveler_id`),
   CONSTRAINT `trip_chk_1` CHECK ((`end_date` >= `start_date`)),
   CONSTRAINT `trip_chk_2` CHECK ((`num_of_pax` > 0))
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `trip`
---
-
 LOCK TABLES `trip` WRITE;
 /*!40000 ALTER TABLE `trip` DISABLE KEYS */;
-INSERT INTO `trip` VALUES (1,7,'Cebu Getaway','Cebu','2026-12-20','2026-12-23','Seaside Resort, Mactan',2);
+INSERT INTO `trip` VALUES (1,'Cebu Getaway','Cebu','2026-12-20','2026-12-23','Seaside Resort, Mactan',2);
 /*!40000 ALTER TABLE `trip` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- Table structure for table `trip_has_traveler`
+--
+
+DROP TABLE IF EXISTS `trip_has_traveler`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `trip_has_traveler` (
+  `trip_trip_id` int NOT NULL,
+  `traveler_traveler_id` int NOT NULL,
+  PRIMARY KEY (`trip_trip_id`,`traveler_traveler_id`),
+  KEY `idx_trip_has_traveler_traveler_id` (`traveler_traveler_id`),
+  CONSTRAINT `trip_has_traveler_ibfk_1` FOREIGN KEY (`trip_trip_id`) REFERENCES `trip` (`trip_id`) ON DELETE CASCADE,
+  CONSTRAINT `trip_has_traveler_ibfk_2` FOREIGN KEY (`traveler_traveler_id`) REFERENCES `traveler` (`traveler_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+LOCK TABLES `trip_has_traveler` WRITE;
+/*!40000 ALTER TABLE `trip_has_traveler` DISABLE KEYS */;
+INSERT INTO `trip_has_traveler` VALUES (1,7);
+/*!40000 ALTER TABLE `trip_has_traveler` ENABLE KEYS */;
+UNLOCK TABLES;
+
 SET @@SESSION.SQL_LOG_BIN = @MYSQLDUMP_TEMP_LOG_BIN;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 

@@ -1,22 +1,11 @@
-import controller.*;
-import dao.*;
-import view.*;
+import controller.AppController;
+import view.CliView;
+import java.sql.SQLException;
 
 public class Main {
-    public static void main(String[] args) {
-        TravelerDAO travelerDAO = new TravelerDAO();
-        TripDAO tripDAO = new TripDAO();
-        ItineraryDAO itineraryDAO = new ItineraryDAO();
-        ExpenseDAO expenseDAO = new ExpenseDAO();
-
+    public static void main(String[] args) throws SQLException {
         CliView view = new CliView();
-        TripController controller = new TripController(
-                travelerDAO, tripDAO, itineraryDAO, expenseDAO, view
-        );
-
-        AppController appController = new AppController(controller);
-
-//        view.setController(controller);
-//        view.start();
+        AppController appController = new AppController(view);
+        appController.runProgram();
     }
 }

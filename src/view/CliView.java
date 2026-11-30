@@ -6,6 +6,7 @@ import model.ItineraryItem;
 import model.Traveler;
 import model.Trip;
 
+import controller.AppController.Role;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -15,38 +16,45 @@ import java.util.Scanner;
 
 public class CliView {
     private final Scanner scanner;
-
     public CliView() {
         this.scanner = new Scanner(System.in);
     }
-
     public void showMessage(String message) {
         System.out.println(message);
     }
-
     public void showError(String error) {
         System.out.println("[ERROR] " + error);
     }
 
-    public void showMainMenu() {
+    public void showMainMenu(Role role) {
         System.out.println("\n=== TRIP MANAGEMENT CLI ===");
         System.out.println("1. Travelers");
         System.out.println("2. Trips");
         System.out.println("3. Itinerary");
         System.out.println("4. Expenses");
+        if (role.equals(Role.ADMIN)) {
+            System.out.println("5. Admin Options");
+        }
         System.out.println("0. Exit");
     }
 
     public void showLoginMenu()
     {
-        System.out.println("\n=== LOG IN PAGE ===");
-        System.out.println("1. Traveler \n2. Admin\n0. Exit");
+        System.out.println("\n=== LOG IN ===");
+        System.out.println("1. Traveler");
+        System.out.println("2. Admin");
+        System.out.println("0. Exit");
     }
 
-    public void showAdminLoginMenu()
-    {
-        System.out.println("\n=== ADMIN LOG IN PAGE ===");
-        System.out.println("0. Exit");
+    public void printTravelerMenu(Role role) {
+        System.out.println("\n--- Add New Traveler ---");
+        System.out.println("1. Add Traveler");
+        System.out.println("2. View Travelers");
+        if (role .equals(Role.ADMIN)) {
+            System.out.println("3. Update Traveler");
+            System.out.println("4. Delete Traveler");
+        }
+        System.out.println("0. Back to Main Menu");
     }
 
     public String readLine(String prompt) {

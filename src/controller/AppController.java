@@ -1,73 +1,89 @@
 package controller;
 
+import model.AppModel;
+import view.CliView;
+import java.sql.SQLException;
+
 public class AppController {
-    /*
-    This is where app logic code goes
-    - the menus
-    - the calls are processed here, we just call them from the other "controller" scripts
-    - think of this as the main for now on with allat loops n shit for logging in, selecting a menu,
-      doing stuff, etc.
-    - like in main for classic programs
-     */
-
-    private TripController controller;
-    private String adminPass;
-
-    public AppController(TripController controller) {
-
-        this.controller = controller;
-        this.adminPass = "admin123";
-        
-        runProgram();
+    private static final String ADMIN_PASSWORD = "admin123";
+    private final CliView view;
+    private AppModel appModel = new AppModel();
+    public enum Role {
+        TRAVELER, ADMIN
     }
     
-    public void runProgram()
-    {
-        int loginChoice = -888, menuChoice = -888, adminPassChoice = -888;
+    public AppController(CliView view) {
+        this.view = view;
+    }
 
-        // pick whether to login as admin or traveler
-
-        while (loginChoice != 0)
-        {
-
-            loginChoice = -888;
-            menuChoice = -888;
-            adminPassChoice = -888;
-
-            loginChoice = controller.login(true);
-
-            while ( !( loginChoice >= 0 && loginChoice <= 2) )
-            {
-                loginChoice = controller.login(false);
+    public void runProgram() throws SQLException {
+        while (true) {
+            Role role = login();
+            if (role == null) {
+                return;
             }
-    
-            // 1 is traveller else is admin
-            if (loginChoice == 1)
-            {
-                while (menuChoice != 0)
-                {
-                    menuChoice = controller.selectMenu(true);
 
-                    while (menuChoice < 0 || menuChoice > 4)
-                    {
-                        menuChoice = controller.selectMenu(false);
+            switch (selectMainMenu(role)){
+                case 1:
+                    appModel.handleTravelers(role);
+                    break;
+                case 2:
+                    // Handle Trips
+                    break;
+                case 3:
+                    // Handle Itinerary
+                    break;
+                case 4:
+                    // Handle Expenses
+                    break;
+                case 5:
+                    if (role.equals(Role.ADMIN)) {
+                        System.out.println("Authorized access.");
+                        break;
                     }
-
-                    // traveller logic
-                }
-            }
-            else if (loginChoice == 2)
-            {
-                while (adminPassChoice != 0)
-                {
-                    adminPassChoice = controller.adminLogin(adminPass, true);
-
-                    while (adminPassChoice == -1)
-                        adminPassChoice = controller.adminLogin(adminPass, false);
-
-                    // admin logic
-               }
+                    System.out.println("Unauthorized access.");
+                    break;
+                default:
+                    break;
             }
         }
+    }
+
+    private Role login() {
+        while (true) {
+            view.showLoginMenu();
+            int choice = view.readInt("Choose an option: ");
+
+            if (choice == 0) {
+                return null;
+            }
+            if (choice == 1) {
+                return Role.TRAVELER;
+            }
+            if (choice == 2) {
+                while (true) {
+                    String password = view.readLine("Enter admin password (0 to go back): ");
+                    if ("0".equals(password)) {
+                        break;
+                    }
+                    if (ADMIN_PASSWORD.equals(password)) {
+                        return Role.ADMIN;
+                    }
+                    view.showError("Incorrect password.");
+                }
+                continue;
+            }
+
+            view.showError("Choose 0, 1, or 2.");
+        }
+    }
+
+    private int selectMainMenu(Role role) {
+        view.showMainMenu(role);
+        int choice = view.readInt("Choose an option: ");
+        if (choice < 0 || choice > 5) {
+            view.showError("Choose 0 through 5.");
+        }
+        return choice;
     }
 }

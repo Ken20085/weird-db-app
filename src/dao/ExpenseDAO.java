@@ -1,13 +1,11 @@
 package dao;
 
-import config.DatabaseConfig;
-import model.Expense;
-import model.ExpenseRef;
-import java.math.BigDecimal;
+import model.*;
+import config.*;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class ExpenseDAO {
     public int insert(Expense expense) throws SQLException {

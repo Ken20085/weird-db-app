@@ -32,4 +32,9 @@ public class Traveler {
     public void setEmail(String email) { this.email = email; }
     public String getEmergencyContactNumber() { return emergencyContactNumber; }
     public void setEmergencyContactNumber(String emergencyContactNumber) { this.emergencyContactNumber = emergencyContactNumber; }
+
+    @Override
+    public String toString() {
+        return String.format("Traveler [ID=%d, Name=%s %s, Email=%s]", travelerId, firstName, lastName, email);
+    }
 }

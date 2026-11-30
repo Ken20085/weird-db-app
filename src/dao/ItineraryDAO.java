@@ -1,13 +1,11 @@
 package dao;
 
-import config.*;
 import model.*;
-import java.math.BigDecimal;
+import config.*;
+
 import java.sql.*;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class ItineraryDAO {
     public int insert(ItineraryItem item) throws SQLException {

@@ -1,8 +1,8 @@
 package controller;
 
 import dao.*;
-import view.*;
 import model.*;
+import config.*;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -13,16 +13,13 @@ public class TripController {
     private final TripDAO tripDAO;
     private final ItineraryDAO itineraryDAO;
     private final ExpenseDAO expenseDAO;
-    private final CliView view;
 
     public TripController(TravelerDAO travelerDAO, TripDAO tripDAO,
-                          ItineraryDAO itineraryDAO, ExpenseDAO expenseDAO,
-                          CliView view) {
+                          ItineraryDAO itineraryDAO, ExpenseDAO expenseDAO) {
         this.travelerDAO = travelerDAO;
         this.tripDAO = tripDAO;
         this.itineraryDAO = itineraryDAO;
         this.expenseDAO = expenseDAO;
-        this.view = view;
     }
 
     // region Traveler
@@ -45,6 +42,26 @@ public class TripController {
 
     public boolean deleteTraveler(int travelerId) throws SQLException {
         return travelerDAO.delete(travelerId);
+    }
+
+    public boolean travelerExists(int travelerId) throws SQLException {
+        return travelerDAO.findById(travelerId) != null;
+    }
+
+    public List<Traveler> getTravelersForViewer(AppController.Role role, int travelerId) throws SQLException {
+        if (role == AppController.Role.ADMIN) {
+            return travelerDAO.findAll();
+        }
+        return travelerDAO.findBySharedTrips(travelerId);
+    }
+
+    public boolean areAllTravelersValid(List<Integer> travelerIds) throws SQLException {
+        for (int id : travelerIds) {
+            if (travelerDAO.findById(id) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // endregion

@@ -76,6 +76,32 @@ public class TravelerDAO {
         return travelers;
     }
 
+    public List<Traveler> findBySharedTrips(int travelerId) throws SQLException {
+        String sql = """
+                SELECT DISTINCT traveler.*
+                FROM traveler
+                JOIN trip_has_traveler shared_trip
+                    ON shared_trip.traveler_traveler_id = traveler.traveler_id
+                JOIN trip_has_traveler current_traveler_trip
+                    ON current_traveler_trip.trip_trip_id = shared_trip.trip_trip_id
+                WHERE current_traveler_trip.traveler_traveler_id = ?
+                ORDER BY traveler.last_name ASC, traveler.first_name ASC, traveler.traveler_id ASC
+                """;
+
+        List<Traveler> travelers = new ArrayList<>();
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, travelerId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    travelers.add(mapRow(rs));
+                }
+            }
+        }
+        return travelers;
+    }
+
     public boolean update(Traveler traveler) throws SQLException {
         String sql = """
                 UPDATE traveler

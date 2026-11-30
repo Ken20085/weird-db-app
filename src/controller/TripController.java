@@ -1,8 +1,14 @@
 package controller;
 
-import dao.*;
-import view.*;
-import model.*;
+import dao.ExpenseDAO;
+import dao.ItineraryDAO;
+import dao.TripDAO;
+import dao.TravelerDAO;
+import model.Expense;
+import model.ExpenseRef;
+import model.ItineraryItem;
+import model.Traveler;
+import model.Trip;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -13,18 +19,13 @@ public class TripController {
     private final TripDAO tripDAO;
     private final ItineraryDAO itineraryDAO;
     private final ExpenseDAO expenseDAO;
-    private final CliView view;
 
     public TripController(TravelerDAO travelerDAO, TripDAO tripDAO,
-                          ItineraryDAO itineraryDAO, ExpenseDAO expenseDAO,
-                          CliView view) {
+                          ItineraryDAO itineraryDAO, ExpenseDAO expenseDAO) {
         this.travelerDAO = travelerDAO;
         this.tripDAO = tripDAO;
         this.itineraryDAO = itineraryDAO;
         this.expenseDAO = expenseDAO;
-        this.view = view;
-
-        //System.out.println("adsada");
     }
 
     // region Traveler
@@ -146,58 +147,4 @@ public class TripController {
         return total;
     }
     // endregion
-
-    // region view
-
-    public int selectMenu(boolean isValid)
-    {
-        int opt;
-        view.showMainMenu();
-        System.out.println();
-
-        if (!isValid)
-            opt = view.readInt("Invalid choice, pick again: ");
-        else
-            opt = view.readInt("Pick a choice: ");
-
-        // 0 is exit program
-        return opt;
-    }
-
-    // 1 = admin, 2 = traveller
-    public int login(boolean isValid)
-    {
-        int opt;
-        view.showLoginMenu();
-        System.out.println();
-
-        if (!isValid)
-            opt = view.readInt("Invalid choice, pick again: ");
-        else
-            opt = view.readInt("Pick a choice: ");
-
-        return opt;
-    }
-
-    public int adminLogin(String password, boolean isValid)
-    {
-        String opt;
-        view.showAdminLoginMenu();
-        System.out.println();
-
-        if (!isValid)
-            opt = view.readLine("Invalid password, try again: ");
-        else
-            opt = view.readLine("Enter password: ");
-        
-        if ( opt.equals("0") == true )
-            return 0;
-        else if (!(password.equals(opt) == true))
-            return -1;
-        
-        return 1;
-    }
-    // endregion
-
-
 }

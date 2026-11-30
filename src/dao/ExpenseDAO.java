@@ -7,7 +7,6 @@ import java.math.BigDecimal;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class ExpenseDAO {
     public int insert(Expense expense) throws SQLException {

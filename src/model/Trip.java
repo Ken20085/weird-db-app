@@ -1,9 +1,12 @@
 package model;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Trip {
     private int tripId;
-    private int travelerId;
+    private List<Integer> travelerIds = new ArrayList<>();
     private String title;
     private String destination;
     private LocalDate startDate;
@@ -13,10 +16,10 @@ public class Trip {
 
     public Trip() {}
 
-    public Trip(int tripId, int travelerId, String title, String destination,
+    public Trip(int tripId, List<Integer> travelerIds, String title, String destination,
                 LocalDate startDate, LocalDate endDate, String accommodation, int numOfPax) {
         this.tripId = tripId;
-        this.travelerId = travelerId;
+        setTravelerIds(travelerIds);
         this.title = title;
         this.destination = destination;
         this.startDate = startDate;
@@ -27,8 +30,10 @@ public class Trip {
 
     public int getTripId() { return tripId; }
     public void setTripId(int tripId) { this.tripId = tripId; }
-    public int getTravelerId() { return travelerId; }
-    public void setTravelerId(int travelerId) { this.travelerId = travelerId; }
+    public List<Integer> getTravelerIds() { return travelerIds; }
+    public void setTravelerIds(List<Integer> travelerIds) {
+        this.travelerIds = new ArrayList<>(travelerIds);
+    }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getDestination() { return destination; }

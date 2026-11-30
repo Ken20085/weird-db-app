@@ -1,73 +1,349 @@
 package controller;
 
+import dao.TravelerDAO;
+import dao.TripDAO;
+import model.Traveler;
+import model.Trip;
+import view.CliView;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
 public class AppController {
-    /*
-    This is where app logic code goes
-    - the menus
-    - the calls are processed here, we just call them from the other "controller" scripts
-    - think of this as the main for now on with allat loops n shit for logging in, selecting a menu,
-      doing stuff, etc.
-    - like in main for classic programs
-     */
+    private static final String ADMIN_PASSWORD = "admin123";
 
-    private TripController controller;
-    private String adminPass;
+    private final CliView view;
+    private final TravelerDAO travelerDAO = new TravelerDAO();
+    private final TripDAO tripDAO = new TripDAO();
 
-    public AppController(TripController controller) {
-
-        this.controller = controller;
-        this.adminPass = "admin123";
-        
-        runProgram();
+    public enum Role {
+        TRAVELER, ADMIN
     }
-    
-    public void runProgram()
-    {
-        int loginChoice = -888, menuChoice = -888, adminPassChoice = -888;
 
-        // pick whether to login as admin or traveler
+    public AppController(CliView view) {
+        this.view = view;
+    }
 
-        while (loginChoice != 0)
-        {
-
-            loginChoice = -888;
-            menuChoice = -888;
-            adminPassChoice = -888;
-
-            loginChoice = controller.login(true);
-
-            while ( !( loginChoice >= 0 && loginChoice <= 2) )
-            {
-                loginChoice = controller.login(false);
+    public void runProgram() throws SQLException {
+        while (true) {
+            Role role = login();
+            if (role == null) {
+                return;
             }
-    
-            // 1 is traveller else is admin
-            if (loginChoice == 1)
-            {
-                while (menuChoice != 0)
-                {
-                    menuChoice = controller.selectMenu(true);
 
-                    while (menuChoice < 0 || menuChoice > 4)
-                    {
-                        menuChoice = controller.selectMenu(false);
+            switch (selectMainMenu(role)) {
+                case 1:
+                    handleTravelers(role);
+                    break;
+                case 2:
+                    handleTrips(role);
+                    break;
+                case 3:
+                    // Handle itinerary.
+                    break;
+                case 4:
+                    // Handle expenses.
+                    break;
+                case 5:
+                    if (role == Role.ADMIN) {
+                        view.showMessage("Authorized access.");
+                    } else {
+                        view.showMessage("Unauthorized access.");
                     }
-
-                    // traveller logic
-                }
-            }
-            else if (loginChoice == 2)
-            {
-                while (adminPassChoice != 0)
-                {
-                    adminPassChoice = controller.adminLogin(adminPass, true);
-
-                    while (adminPassChoice == -1)
-                        adminPassChoice = controller.adminLogin(adminPass, false);
-
-                    // admin logic
-               }
+                    break;
+                default:
+                    break;
             }
         }
+    }
+
+    private Role login() {
+        while (true) {
+            view.showLoginMenu();
+            int choice = view.readInt("Choose an option: ");
+
+            if (choice == 0) {
+                return null;
+            }
+            if (choice == 1) {
+                return Role.TRAVELER;
+            }
+            if (choice == 2) {
+                while (true) {
+                    String password = view.readLine("Enter admin password (0 to go back): ");
+                    if ("0".equals(password)) {
+                        break;
+                    }
+                    if (ADMIN_PASSWORD.equals(password)) {
+                        return Role.ADMIN;
+                    }
+                    view.showError("Incorrect password.");
+                }
+                continue;
+            }
+
+            view.showError("Choose 0, 1, or 2.");
+        }
+    }
+
+    private int selectMainMenu(Role role) {
+        view.showMainMenu(role);
+        int choice = view.readInt("Choose an option: ");
+        if (choice < 0 || choice > 5) {
+            view.showError("Choose 0 through 5.");
+        }
+        return choice;
+    }
+
+    private void handleTravelers(Role role) throws SQLException {
+        view.printTravelerMenu(role);
+
+        switch (view.readInt("Choose an option: ")) {
+            case 1:
+                handleAddTraveler();
+                break;
+            case 2:
+                handleViewTravelers(role);
+                break;
+            case 3:
+                handleUpdateTraveler();
+                break;
+            case 4:
+                handleDeleteTraveler();
+                break;
+            case 0:
+                return;
+            default:
+                view.showError("Invalid option. Please try again.");
+        }
+    }
+
+    private void handleAddTraveler() throws SQLException {
+        view.printAddTravelerMenu();
+        int choice = view.readInt("Choose an option: ");
+
+        switch (choice) {
+            case 1:
+                Traveler traveler = new Traveler();
+                traveler.setFirstName(view.readLine("Enter first name: "));
+                traveler.setLastName(view.readLine("Enter last name: "));
+                traveler.setContactNumber(view.readLine("Enter contact number: "));
+                traveler.setEmail(view.readLine("Enter email: "));
+                traveler.setEmergencyContactNumber(view.readLine("Enter emergency contact number: "));
+
+                int generatedId = travelerDAO.insert(traveler);
+                view.showMessage("Generated ID: " + generatedId + " for traveler: "
+                        + traveler.getFirstName() + " " + traveler.getLastName());
+                break;
+            case 0:
+                return;
+            default:
+                view.showError("Invalid option. Please try again.");
+        }
+    }
+
+    private void handleViewTravelers(Role role) throws SQLException {
+        view.printViewTravelersMenu();
+        int choice = view.readInt("Choose an option: ");
+
+        switch (choice) {
+            case 1:
+                if (role == Role.ADMIN) {
+                    view.printTravelers(travelerDAO.findAll());
+                } else {
+                    int travelerId = view.readInt("Enter your traveler ID: ");
+                    if (travelerDAO.findById(travelerId) == null) {
+                        view.showError("Traveler ID " + travelerId + " was not found.");
+                        return;
+                    }
+                    view.printTravelers(travelerDAO.findBySharedTrips(travelerId));
+                }
+                break;
+            case 0:
+                return;
+            default:
+                view.showError("Invalid option. Please try again.");
+        }
+    }
+
+    private void handleUpdateTraveler() throws SQLException {
+        view.printUpdateTravelerMenu();
+        int choice = view.readInt("Choose an option: ");
+
+        switch (choice) {
+            case 1:
+                int travelerId = view.readInt("Enter traveler ID to update: ");
+                Traveler traveler = travelerDAO.findById(travelerId);
+                if (traveler == null) {
+                    view.showMessage("Traveler with ID " + travelerId + " not found.");
+                    return;
+                }
+
+                traveler.setFirstName(view.readLine("Enter new first name: "));
+                traveler.setLastName(view.readLine("Enter new last name: "));
+                traveler.setContactNumber(view.readLine("Enter new contact number: "));
+                traveler.setEmail(view.readLine("Enter new email: "));
+                traveler.setEmergencyContactNumber(view.readLine("Enter new emergency contact number: "));
+
+                if (travelerDAO.update(traveler)) {
+                    view.showMessage("Traveler with ID " + travelerId + " updated successfully.");
+                } else {
+                    view.showMessage("Failed to update traveler with ID " + travelerId + ".");
+                }
+                break;
+            case 0:
+                return;
+            default:
+                view.showError("Invalid option. Please try again.");
+        }
+    }
+
+    private void handleDeleteTraveler() throws SQLException {
+
+        view.printDeleteTravelerMenu();
+        int choice = view.readInt("Choose an option: ");
+
+        switch (choice) {
+            case 1:
+                int travelerId = view.readInt("Enter traveler ID to delete: ");
+                if (travelerDAO.delete(travelerId)) {
+                    view.showMessage("Traveler with ID " + travelerId + " deleted successfully.");
+                } else {
+                    view.showMessage("Traveler with ID " + travelerId + " not found.");
+                }
+                break;
+            case 0:
+                return;
+            default:
+                view.showError("Invalid option. Please try again.");
+        }
+    }
+
+    private void handleTrips(Role role) throws SQLException {
+        view.printTripMenu(role);
+
+        switch (view.readInt("Choose an option: ")) {
+            case 1:
+                handleViewTrips();
+                break;
+            case 2:
+                handleViewTravelerTrips();
+                break;
+            case 3:
+                handleAddTrips();
+                break;
+            case 4:
+                handleDeleteTrips();
+                break;
+            case 5:
+                handleViewTripById();
+                break;
+            case 0:
+                return;
+            default:
+                view.showError("Invalid option. Please try again.");
+        }
+    }
+
+    private void handleViewTrips() throws SQLException {
+        view.printTrips(tripDAO.findAll());
+    }
+
+    private void handleViewTravelerTrips() throws SQLException {
+        int choice;
+        do {
+            int travelerId = view.readInt("Input Traveler ID: ");
+            view.printTrips(tripDAO.findByTravelerId(travelerId));
+            choice = view.readInt("Input again? (1/0): ");
+        } while (choice == 1);
+    }
+
+    private void handleAddTrips() throws SQLException {
+        int choice;
+        try {
+            do {
+                Trip trip = new Trip();
+                trip.setTitle(view.readLine("Title of Trip: "));
+                trip.setDestination(view.readLine("Title of Destination: "));
+                trip.setStartDate(view.readLocalDate("Enter Start Date: "));
+                trip.setEndDate(view.readLocalDate("Enter End Date: "));
+                trip.setAccommodation(view.readLine("Enter Accommodation: "));
+                trip.setNumOfPax(view.readInt("Set Number of Pax: "));
+                trip.setTravelerIds(readTravelerIds());
+
+                tripDAO.insert(trip);
+                choice = view.readInt("Input again? (1/0): ");
+            } while (choice == 1);
+        } catch (SQLException e) {
+            view.showError("Error occurred while adding trip: " + e.getMessage());
+        }
+
+    }
+
+    private List<Integer> readTravelerIds() throws SQLException {
+        while (true) {
+            String input = view.readLine("Enter traveler IDs separated by commas: ");
+            List<Integer> travelerIds = new ArrayList<>();
+            boolean valid = true;
+
+            for (String value : input.split(",")) {
+                try {
+                    int travelerId = Integer.parseInt(value.trim());
+                    if (travelerId <= 0) {
+                        valid = false;
+                        break;
+                    }
+                    if (!travelerIds.contains(travelerId)) {
+                        travelerIds.add(travelerId);
+                    }
+                } catch (NumberFormatException e) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (valid && !travelerIds.isEmpty()) {
+                for (int travelerId : travelerIds) {
+                    if (travelerDAO.findById(travelerId) == null) {
+                        view.showError("Traveler ID " + travelerId + " was not found.");
+                        valid = false;
+                        break;
+                    }
+                }
+                if (valid) {
+                    return travelerIds;
+                }
+            } else {
+                view.showError("Enter one or more valid traveler IDs separated by commas.");
+            }
+        }
+    }
+
+    private void handleDeleteTrips() throws SQLException {
+        int choice;
+        do {
+            int tripId = view.readInt("Input Trip ID: ");
+            if (tripDAO.delete(tripId)) {
+                view.showMessage("Deleted Trip ID: " + tripId);
+            } else {
+                view.showMessage("Invalid ID, did not delete anything.");
+            }
+            choice = view.readInt("Delete again? (1/0): ");
+        } while (choice == 1);
+    }
+
+    private void handleViewTripById() throws SQLException {
+        int choice;
+        do {
+            int tripId = view.readInt("Enter Trip ID: ");
+            Trip trip = tripDAO.findById(tripId);
+            if (trip == null) {
+                view.showMessage("Trip not found.");
+            } else {
+                view.printTrip(trip);
+            }
+            choice = view.readInt("Find again? (1/0): ");
+        } while (choice == 1);
     }
 }

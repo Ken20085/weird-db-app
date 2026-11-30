@@ -6,6 +6,7 @@ import model.ItineraryItem;
 import model.Traveler;
 import model.Trip;
 
+import controller.AppController.Role;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -15,38 +16,83 @@ import java.util.Scanner;
 
 public class CliView {
     private final Scanner scanner;
-
     public CliView() {
         this.scanner = new Scanner(System.in);
     }
-
     public void showMessage(String message) {
         System.out.println(message);
     }
-
     public void showError(String error) {
         System.out.println("[ERROR] " + error);
     }
 
-    public void showMainMenu() {
+    public void showMainMenu(Role role) {
         System.out.println("\n=== TRIP MANAGEMENT CLI ===");
         System.out.println("1. Travelers");
         System.out.println("2. Trips");
         System.out.println("3. Itinerary");
         System.out.println("4. Expenses");
+        if (role.equals(Role.ADMIN)) {
+            System.out.println("5. Admin Options");
+        }
         System.out.println("0. Exit");
     }
 
     public void showLoginMenu()
     {
-        System.out.println("\n=== LOG IN PAGE ===");
-        System.out.println("1. Traveler \n2. Admin\n0. Exit");
+        System.out.println("\n=== LOG IN ===");
+        System.out.println("1. Traveler");
+        System.out.println("2. Admin");
+        System.out.println("0. Exit");
     }
 
-    public void showAdminLoginMenu()
+    public void printTravelerMenu(Role role) {
+        System.out.println("\n--- Add New Traveler ---");
+        System.out.println("1. Add Traveler");
+        System.out.println("2. View Travelers");
+        if (role .equals(Role.ADMIN)) {
+            System.out.println("3. Update Traveler");
+            System.out.println("4. Delete Traveler");
+        }
+        System.out.println("0. Back to Main Menu");
+    }
+
+    public void printAddTravelerMenu() {
+        System.out.println("\n--- Add Traveler ---");
+        System.out.println("1. Add Traveler");
+        System.out.println("0. Go back");
+    }
+
+    public void printUpdateTravelerMenu() {
+        System.out.println("\n--- Update Traveler ---");
+        System.out.println("1. Update Traveler");
+        System.out.println("0. Go back");
+    }
+
+    public void printDeleteTravelerMenu() {
+        System.out.println("\n--- Delete Traveler ---");
+        System.out.println("1. Delete Traveler");
+        System.out.println("0. Go back");
+    }
+
+    public void printViewTravelersMenu() {
+        System.out.println("\n--- View Travelers ---");
+        System.out.println("1. View Travelers");
+        System.out.println("0. Go back");
+    }
+
+    public void printTripMenu(Role role)
     {
-        System.out.println("\n=== ADMIN LOG IN PAGE ===");
-        System.out.println("0. Exit");
+        System.out.println("\n--- Trip Menu ---");
+        System.out.println("1. View All Trips");
+        System.out.println("2. View A Traveler's Trips");
+        System.out.println("3. Add Trip");
+
+//        if (role .equals(Role.ADMIN)) {
+        System.out.println("4. Delete Trip");
+        System.out.println("5. Search by Trip Id");
+//        }
+        System.out.println("0. Back to Main Menu");
     }
 
     public String readLine(String prompt) {
@@ -142,9 +188,9 @@ public class CliView {
         }
         System.out.println("\n--- Trips ---");
         for (Trip trip : trips) {
-            System.out.printf("#%d | [Traveler #%d] %s -> %s (%s to %s) | %s | Pax: %d%n",
+            System.out.printf("#%d | [Travelers %s] %s -> %s (%s to %s) | %s | Pax: %d%n",
                     trip.getTripId(),
-                    trip.getTravelerId(),
+                    trip.getTravelerIds(),
                     trip.getTitle(),
                     trip.getDestination(),
                     trip.getStartDate(),
@@ -152,6 +198,21 @@ public class CliView {
                     trip.getAccommodation(),
                     trip.getNumOfPax());
         }
+    }
+
+    public void printTrip(Trip trip)
+    {
+        if (trip == null) return;
+
+        System.out.printf("#%d | [Travelers %s] %s -> %s (%s to %s) | %s | Pax: %d%n",
+        trip.getTripId(),
+        trip.getTravelerIds(),
+        trip.getTitle(),
+        trip.getDestination(),
+        trip.getStartDate(),
+        trip.getEndDate(),
+        trip.getAccommodation(),
+        trip.getNumOfPax());
     }
 
     public void printItinerary(List<ItineraryItem> items) {

@@ -109,4 +109,74 @@ public class ReportController {
         System.out.printf("Subtotal for %s (%d trip%s) | Expenses: %.2f | Itinerary: %.2f | Month Total: %.2f%n",
                 month, count, count == 1 ? "" : "s", expenses, itinerary, total);
     }
+
+    public void handleReportsMenu() throws SQLException {
+        while (true) {
+            System.out.println("\n=== ADMIN REPORTS ===");
+            System.out.println("1. Monthly Sales Report");
+            System.out.println("2. Peak Period Report (by Month & Users)");
+            System.out.println("0. Back");
+
+            int choice = view.readInt("Choose an option: ");
+            switch (choice) {
+                case 1 -> showMonthlySalesReport();
+                case 2 -> showPeakPeriodReport();
+                case 0 -> { return; }
+                default -> view.showError("Invalid option.");
+            }
+        }
+    }
+
+    public void showPeakPeriodReport() throws SQLException {
+        String sql = """
+                SELECT
+                    DATE_FORMAT(start_date, '%Y-%m') AS period_month,
+                    COUNT(trip_id) AS total_trips,
+                    COUNT(DISTINCT traveler_id) AS unique_users,
+                    SUM(num_of_pax) AS total_pax
+                FROM trip
+                GROUP BY period_month
+                ORDER BY total_pax DESC, unique_users DESC, period_month ASC
+                """;
+
+        System.out.println("\n==================== PEAK PERIOD REPORT ====================");
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+
+            boolean hasData = false;
+            int rank = 1;
+            String peakMonth = null;
+            int peakPax = 0;
+
+            System.out.printf("%-6s %-12s %-12s %-14s %-12s%n",
+                    "RANK", "MONTH", "TRIPS", "UNIQUE USERS", "TOTAL PAX");
+            System.out.println("------------------------------------------------------------");
+
+            while (rs.next()) {
+                hasData = true;
+                String month = rs.getString("period_month");
+                int trips = rs.getInt("total_trips");
+                int uniqueUsers = rs.getInt("unique_users");
+                int totalPax = rs.getInt("total_pax");
+
+                if (rank == 1) {
+                    peakMonth = month;
+                    peakPax = totalPax;
+                }
+
+                System.out.printf("%-6d %-12s %-12d %-14d %-12d%n",
+                        rank++, month, trips, uniqueUsers, totalPax);
+            }
+
+            if (!hasData) {
+                System.out.println("No trip data available.");
+            } else {
+                System.out.println("------------------------------------------------------------");
+                System.out.printf("PEAK PERIOD: %s (%d total pax)%n", peakMonth, peakPax);
+                System.out.println("============================================================");
+            }
+        }
+    }
 }

@@ -48,7 +48,7 @@ public class AppController {
                     break;
                 case 5:
                     if (role.equals(Role.ADMIN)) {
-                        reportController.showMonthlySalesReport();
+                        reportController.handleReportsMenu();
                         break;
                     }
                     System.out.println("Unauthorized access.");

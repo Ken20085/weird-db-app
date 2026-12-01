@@ -1,12 +1,12 @@
 package view;
 
+import controller.AppController.Role;
 import model.Expense;
 import model.ExpenseRef;
 import model.ItineraryItem;
 import model.Traveler;
 import model.Trip;
 
-import controller.AppController.Role;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -16,12 +16,15 @@ import java.util.Scanner;
 
 public class CliView {
     private final Scanner scanner;
+
     public CliView() {
         this.scanner = new Scanner(System.in);
     }
+
     public void showMessage(String message) {
         System.out.println(message);
     }
+
     public void showError(String error) {
         System.out.println("[ERROR] " + error);
     }
@@ -36,10 +39,10 @@ public class CliView {
             System.out.println("5. Admin Options");
         }
         System.out.println("0. Exit");
+        System.out.println("Currently logged in as: " + role);
     }
 
-    public void showLoginMenu()
-    {
+    public void showLoginMenu() {
         System.out.println("\n=== LOG IN ===");
         System.out.println("1. Traveler");
         System.out.println("2. Admin");
@@ -47,10 +50,10 @@ public class CliView {
     }
 
     public void printTravelerMenu(Role role) {
-        System.out.println("\n--- Add New Traveler ---");
+        System.out.println("\n--- Traveler Menu ---");
         System.out.println("1. Add Traveler");
         System.out.println("2. View Travelers");
-        if (role .equals(Role.ADMIN)) {
+        if (role.equals(Role.ADMIN)) {
             System.out.println("3. Update Traveler");
             System.out.println("4. Delete Traveler");
         }
@@ -81,17 +84,13 @@ public class CliView {
         System.out.println("0. Go back");
     }
 
-    public void printTripMenu(Role role)
-    {
+    public void printTripMenu(Role role) {
         System.out.println("\n--- Trip Menu ---");
         System.out.println("1. View All Trips");
         System.out.println("2. View A Traveler's Trips");
         System.out.println("3. Add Trip");
-
-//        if (role .equals(Role.ADMIN)) {
         System.out.println("4. Delete Trip");
         System.out.println("5. Search by Trip Id");
-//        }
         System.out.println("0. Back to Main Menu");
     }
 
@@ -188,31 +187,22 @@ public class CliView {
         }
         System.out.println("\n--- Trips ---");
         for (Trip trip : trips) {
-            System.out.printf("#%d | [Travelers %s] %s -> %s (%s to %s) | %s | Pax: %d%n",
-                    trip.getTripId(),
-                    trip.getTravelerIds(),
-                    trip.getTitle(),
-                    trip.getDestination(),
-                    trip.getStartDate(),
-                    trip.getEndDate(),
-                    trip.getAccommodation(),
-                    trip.getNumOfPax());
+            printTrip(trip);
         }
     }
 
-    public void printTrip(Trip trip)
-    {
+    public void printTrip(Trip trip) {
         if (trip == null) return;
 
         System.out.printf("#%d | [Travelers %s] %s -> %s (%s to %s) | %s | Pax: %d%n",
-        trip.getTripId(),
-        trip.getTravelerIds(),
-        trip.getTitle(),
-        trip.getDestination(),
-        trip.getStartDate(),
-        trip.getEndDate(),
-        trip.getAccommodation(),
-        trip.getNumOfPax());
+                trip.getTripId(),
+                trip.getTravelerIds(),
+                trip.getTitle(),
+                trip.getDestination(),
+                trip.getStartDate(),
+                trip.getEndDate(),
+                trip.getAccommodation(),
+                trip.getNumOfPax());
     }
 
     public void printItinerary(List<ItineraryItem> items) {

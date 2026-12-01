@@ -32,7 +32,7 @@ public class Trip {
     public void setTripId(int tripId) { this.tripId = tripId; }
     public List<Integer> getTravelerIds() { return travelerIds; }
     public void setTravelerIds(List<Integer> travelerIds) {
-        this.travelerIds = new ArrayList<>(travelerIds);
+        this.travelerIds = travelerIds != null ? new ArrayList<>(travelerIds) : new ArrayList<>();
     }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

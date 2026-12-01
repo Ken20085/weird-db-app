@@ -1,5 +1,7 @@
 package controller;
 
+import dao.ExpenseDAO;
+import dao.ItineraryDAO;
 import dao.TravelerDAO;
 import dao.TripDAO;
 import model.Traveler;
@@ -16,6 +18,11 @@ public class AppController {
     private final CliView view;
     private final TravelerDAO travelerDAO = new TravelerDAO();
     private final TripDAO tripDAO = new TripDAO();
+    private final ItineraryDAO itineraryDAO = new ItineraryDAO();
+    private final ExpenseDAO expenseDAO = new ExpenseDAO();
+    private final TripController tripController;
+    private final ExpensesController expensesController;
+    private final ReportController reportController;
 
     public enum Role {
         TRAVELER, ADMIN
@@ -23,6 +30,15 @@ public class AppController {
 
     public AppController(CliView view) {
         this.view = view;
+        this.tripController = new TripController(
+                travelerDAO,
+                tripDAO,
+                itineraryDAO,
+                expenseDAO,
+                view
+        );
+        this.expensesController = new ExpensesController(expenseDAO, tripDAO, view);
+        this.reportController = new  ReportController(tripDAO, itineraryDAO, expenseDAO, view);
     }
 
     public void runProgram() throws SQLException {
@@ -40,14 +56,15 @@ public class AppController {
                     handleTrips(role);
                     break;
                 case 3:
-                    // Handle itinerary.
+                    tripController.handleTravelManagementMenu();
                     break;
                 case 4:
-                    // Handle expenses.
+                    expensesController.handleExpensesMenu();
                     break;
                 case 5:
                     if (role == Role.ADMIN) {
                         view.showMessage("Authorized access.");
+                        reportController.handleReportMenu();
                     } else {
                         view.showMessage("Unauthorized access.");
                     }
@@ -200,7 +217,6 @@ public class AppController {
     }
 
     private void handleDeleteTraveler() throws SQLException {
-
         view.printDeleteTravelerMenu();
         int choice = view.readInt("Choose an option: ");
 
@@ -278,7 +294,6 @@ public class AppController {
         } catch (SQLException e) {
             view.showError("Error occurred while adding trip: " + e.getMessage());
         }
-
     }
 
     private List<Integer> readTravelerIds() throws SQLException {

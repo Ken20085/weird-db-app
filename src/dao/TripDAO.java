@@ -184,7 +184,7 @@ public class TripDAO {
                 }
 
                 int travelerId = rs.getInt("traveler_traveler_id");
-                if (!rs.wasNull()) {
+                if (!rs.wasNull() && trip.getTravelerIds() != null) {
                     trip.getTravelerIds().add(travelerId);
                 }
             }
@@ -203,6 +203,9 @@ public class TripDAO {
 
     private void insertTravelerLinks(Connection conn, int tripId, List<Integer> travelerIds)
             throws SQLException {
+        if (travelerIds == null || travelerIds.isEmpty()) {
+            return;
+        }
         String sql = """
                 INSERT INTO trip_has_traveler (trip_trip_id, traveler_traveler_id)
                 VALUES (?, ?)

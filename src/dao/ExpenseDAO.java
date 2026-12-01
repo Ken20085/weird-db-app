@@ -132,16 +132,92 @@ public class ExpenseDAO {
              ResultSet rs = stmt.executeQuery()) {
 
             while (rs.next()) {
-                ExpenseRef ref = new ExpenseRef();
-                ref.setExpenseTypeId(rs.getInt("expense_type_id"));
-                ref.setExpenseName(rs.getString("expense_name"));
-                ref.setCategory(rs.getString("category"));
-                ref.setDefaultCost(rs.getBigDecimal("default_cost"));
-                ref.setDescription(rs.getString("description"));
-                refs.add(ref);
+                refs.add(mapExpenseRefRow(rs));
             }
         }
         return refs;
+    }
+
+    public ExpenseRef findExpenseRefById(int expenseTypeId) throws SQLException {
+        String sql = """
+                SELECT expense_type_id, expense_name, category, default_cost, description
+                FROM expense_ref
+                WHERE expense_type_id = ?
+                """;
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, expenseTypeId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return mapExpenseRefRow(rs);
+                }
+            }
+        }
+        return null;
+    }
+
+    public int insertExpenseRef(ExpenseRef ref) throws SQLException {
+        String sql = """
+                INSERT INTO expense_ref
+                    (expense_name, category, default_cost, description)
+                VALUES (?, ?, ?, ?)
+                """;
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, ref.getExpenseName());
+            stmt.setString(2, ref.getCategory());
+            stmt.setBigDecimal(3, ref.getDefaultCost());
+            stmt.setString(4, ref.getDescription());
+
+            int affectedRows = stmt.executeUpdate();
+            if (affectedRows == 0) {
+                throw new SQLException("Inserting expense type failed, no rows affected.");
+            }
+
+            try (ResultSet keys = stmt.getGeneratedKeys()) {
+                if (keys.next()) {
+                    int generatedId = keys.getInt(1);
+                    ref.setExpenseTypeId(generatedId);
+                    return generatedId;
+                }
+            }
+            throw new SQLException("Inserting expense type failed, no ID obtained.");
+        }
+    }
+
+    public boolean updateExpenseRef(ExpenseRef ref) throws SQLException {
+        String sql = """
+                UPDATE expense_ref
+                SET expense_name = ?, category = ?, default_cost = ?, description = ?
+                WHERE expense_type_id = ?
+                """;
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, ref.getExpenseName());
+            stmt.setString(2, ref.getCategory());
+            stmt.setBigDecimal(3, ref.getDefaultCost());
+            stmt.setString(4, ref.getDescription());
+            stmt.setInt(5, ref.getExpenseTypeId());
+
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public boolean deleteExpenseRef(int expenseTypeId) throws SQLException {
+        String sql = "DELETE FROM expense_ref WHERE expense_type_id = ?";
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, expenseTypeId);
+            return stmt.executeUpdate() > 0;
+        }
     }
 
     private Expense mapExpenseRow(ResultSet rs) throws SQLException {
@@ -156,5 +232,15 @@ public class ExpenseDAO {
         expense.setAmount(rs.getBigDecimal("amount"));
         expense.setTax(rs.getBigDecimal("tax"));
         return expense;
+    }
+
+    private ExpenseRef mapExpenseRefRow(ResultSet rs) throws SQLException {
+        ExpenseRef ref = new ExpenseRef();
+        ref.setExpenseTypeId(rs.getInt("expense_type_id"));
+        ref.setExpenseName(rs.getString("expense_name"));
+        ref.setCategory(rs.getString("category"));
+        ref.setDefaultCost(rs.getBigDecimal("default_cost"));
+        ref.setDescription(rs.getString("description"));
+        return ref;
     }
 }

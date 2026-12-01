@@ -13,6 +13,7 @@ public class AppController {
     }
 
     private final TripController tripController;
+    private final ReportController reportController;
 
     public AppController(CliView view) {
         this.view = view;
@@ -23,6 +24,7 @@ public class AppController {
                 new dao.ExpenseDAO(),
                 view
         );
+        this.reportController = new ReportController(view);
     }
     public void runProgram() throws SQLException {
         while (true) {
@@ -46,7 +48,7 @@ public class AppController {
                     break;
                 case 5:
                     if (role.equals(Role.ADMIN)) {
-                        System.out.println("Authorized access.");
+                        reportController.showMonthlySalesReport();
                         break;
                     }
                     System.out.println("Unauthorized access.");
